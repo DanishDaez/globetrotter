@@ -35,10 +35,20 @@ Globetrotter is a full-stack web application inspired by Airbnb, allowing users 
 
 ## Setup and Installation
 
-1. Clone the repository
-2. Install dependencies: `npm install`
-3. Set up environment variables (see `.env.example`)
-4. Run the application: `node app.js`
+1. Clone the repository with Git and use Node.js 20.11.1, the version declared in `package.json`.
+2. Install the locked dependencies with `npm ci`.
+3. Create a local `.env` file with `ATLASDB_URL`, `SECRET`, `MAP_TOKEN`, `CLOUD_NAME`, `CLOUD_API_KEY`, and `CLOUD_API_SECRET`.
+4. Run the application with `node app.js`.
+
+## REST API and validation
+
+The [listing routes](routes/listing.js) handle creating and updating listings. Both use the same [Joi listing schema](schema.js), which checks required fields, the price, and the allowed categories.
+
+## Testing and continuous integration
+
+Run `npm test` to check valid and invalid listing submissions. These unit tests call the schema directly and do not require MongoDB, Mapbox, or Cloudinary credentials.
+
+The [GitHub Actions workflow](.github/workflows/listing-validation.yml) installs the locked dependencies and runs the tests on pull requests to `main` and pushes to `main`.
 
 ## Project Structure
 ├── controllers/
@@ -62,7 +72,7 @@ This project was developed by following along with a web development course. Whi
 
 ## Contributing
 
-Contributions, issues, and feature requests are welcome. Feel free to check [issues page](https://github.com/yourusername/globetrotter/issues) if you want to contribute.
+Contributions, issues, and feature requests are welcome. Feel free to check [issues page](https://github.com/DanishDaez/globetrotter/issues) if you want to contribute.
 
 ## License
 
