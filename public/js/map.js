@@ -1,15 +1,14 @@
-// const coordinatesArray = JSON.parse(coordinates);
-
-mapboxgl.accessToken = mapToken
+const mapElement = document.getElementById("map");
+const coordinates = JSON.parse(mapElement.dataset.coordinates);
+mapboxgl.accessToken = mapElement.dataset.token;
 const map = new mapboxgl.Map({
     container: 'map', // container ID
-    center: listing.geometry.coordinates, // starting position [lng, lat]. Note that lat must be set between -90 and 90
+    center: coordinates,
     zoom: 9 // starting zoom
 });
 
  const marker = new mapboxgl.Marker({color: "red"})
-  .setLngLat(listing.geometry.coordinates)
+  .setLngLat(coordinates)
   .setPopup(new mapboxgl.Popup({offset: 25})
-  .setHTML(`<h4>Fun place</h4><p>Exact location will be provided after booking</p>`))
+  .setText("Approximate location"))
    .addTo(map);
-   

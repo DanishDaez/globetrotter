@@ -1,119 +1,108 @@
-if(process.env.NODE_ENV != "production"){
-    require('dotenv').config()
-}
+require("dotenv").config()
+
 const express = require("express")
-const app = express()
-const mongoose = require("mongoose")
 const path = require("path")
-const methodOverride = require("method-override")
 const ejsMate = require("ejs-mate")
 const ExpressError = require("./utils/ExpressError")
-const session = require("express-session")
-const MongoStore = require('connect-mongo');
-const flash = require("connect-flash")
-const passport = require("passport")
-const LocalStrategy = require("passport-local")
-const User = require("./models/user.js")
-// Add this line to import the getIconForCategory function
-const getIconForCategory = require("./utils/categoryIcons");
+const wrapAsync = require("./utils/wrapAsync")
+const getIconForCategory = require("./utils/categoryIcons")
 
-// ... other imports and configurations ...
+const app = express()
+const demoMode = process.env.DEMO_MODE === "true"
 
-// Add this line to make getIconForCategory available in EJS templates
-app.locals.getIconForCategory = getIconForCategory;
-const listingRouter = require("./routes/listing.js")
-const reviewRouter = require("./routes/review.js")
-const userRouter = require("./routes/user.js")
-
-const dbUrl = process.env.ATLASDB_URL
-
-main().then(()=>{
-    console.log("Connected to DB")
-}) .catch((err)=>{
-    console.log(err)
-})
-
-async function main() {
-    await mongoose.connect(dbUrl)
-}
+app.locals.demoMode = demoMode
+app.locals.getIconForCategory = getIconForCategory
+app.locals.success = []
+app.locals.error = []
+app.locals.currUser = null
 
 app.set("view engine", "ejs")
-app.set("views", path.join(__dirname,"views"))
-app.use(express.urlencoded({extended:true}))
-app.use(methodOverride("_method"))
-app.engine('ejs', ejsMate)
-app.use(express.static(path.join(__dirname,"/public")))
+app.set("views", path.join(__dirname, "views"))
+app.engine("ejs", ejsMate)
+app.use(express.static(path.join(__dirname, "public")))
+app.get("/", (req, res) => res.redirect("/listings"))
 
-const store = MongoStore.create({
-    mongoUrl:dbUrl,
-    crypto:{
-        secret: process.env.SECRET
-    },
-    touchAfter: 24 * 3600
-   })
-   store.on("error", ()=>{
-    console.log("ERROR in MONGO SESSION STORE", err)
+if (demoMode) {
+    const { index, showListing } = require("./controllers/listings")
+    app.get("/listings", wrapAsync(index))
+    app.get("/listings/:id", wrapAsync(showListing))
+} else {
+    const mongoose = require("mongoose")
+    const session = require("express-session")
+    const MongoStore = require("connect-mongo")
+    const flash = require("connect-flash")
+    const passport = require("passport")
+    const LocalStrategy = require("passport-local")
+    const User = require("./models/user")
+
+    const { ATLASDB_URL, SECRET } = process.env
+    if (!ATLASDB_URL || !SECRET) {
+        throw new Error("Set ATLASDB_URL and SECRET, or enable DEMO_MODE=true.")
+    }
+
+    let connection
+    app.use(wrapAsync(async (req, res, next) => {
+        connection ??= mongoose.connect(ATLASDB_URL).catch(error => {
+            connection = undefined
+            throw error
+        })
+        await connection
+        next()
+    }))
+
+    const store = MongoStore.create({
+        mongoUrl: ATLASDB_URL,
+        crypto: { secret: SECRET },
+        touchAfter: 24 * 3600
+    })
+    store.on("error", error => console.error("MongoDB session store error", error))
+
+    app.use(express.urlencoded({ extended: true }))
+    app.use(require("method-override")("_method"))
+    app.use(session({
+        store,
+        secret: SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            httpOnly: true
+        }
+    }))
+    app.use(flash())
+    app.use(passport.initialize())
+    app.use(passport.session())
+
+    passport.use(new LocalStrategy(User.authenticate()))
+    passport.serializeUser(User.serializeUser())
+    passport.deserializeUser(User.deserializeUser())
+
+    app.use((req, res, next) => {
+        res.locals.success = req.flash("success")
+        res.locals.error = req.flash("error")
+        res.locals.currUser = req.user
+        next()
     })
 
-const sessionOptions = {
-    store,
-    secret: process.env.SECRET,
-    resave: false,
-    saveUninitialized: true,
-    cookie:{
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-        httpOnly: true
-    }
+    app.use("/listings", require("./routes/listing"))
+    app.use("/listings/:id/reviews", require("./routes/review"))
+    app.use("/", require("./routes/user"))
 }
 
-// app.get("/", (req, res)=>{
-//     res.send("Hi, I am Root")
-// })
+app.all("*", (req, res, next) => next(new ExpressError(404, "Page not found.")))
 
-
-app.use(session(sessionOptions))
-app.use(flash())
-
-app.use(passport.initialize())
-app.use(passport.session())
-
-passport.use(new LocalStrategy(User.authenticate()));
-passport.serializeUser(User.serializeUser());
-passport.deserializeUser(User.deserializeUser());
-
-// app.get("/demouser", async (req, res)=>{
-//     let fakeUser = new User({
-//         email:"email@gmail.com",
-//         username:"emailname"
-//     })
-//     let registeredUser = await User.register(fakeUser, "emailpass")
-//     res.send(registeredUser)
-// })
-
-app.use((req, res, next) =>{
-    res.locals.success = req.flash("success")
-    res.locals.error = req.flash("error")
-    res.locals.currUser = req.user
-    next()
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err)
+    const status = err.statusCode || 500
+    if (status >= 500) console.error(err)
+    res.status(status).render("error.ejs", {
+        message: status >= 500 ? "Something went wrong." : err.message
+    })
 })
 
-
-app.use("/listings", listingRouter)
-app.use("/listings/:id/reviews", reviewRouter)
-app.use("/", userRouter)
-
-
-app.all("*", (req, res, next) => {
-    next(new ExpressError(404,"Page not Found!"))
-})
-
-app.use((err, req, res, next)=>{
-    let {statusCode = 500, message="Something went wrong"} = err
-   res.render("error.ejs",{message})
-   // //res.status(statusCode).send(message)//
+if (require.main === module && !process.env.VERCEL) {
+    const port = Number(process.env.PORT || 8080)
+    app.listen(port, () => console.log(`Listening on port ${port}`))
 }
-)
-app.listen("8080", (req,res)=>{
-    console.log("Listening to port 8080")
-})
+
+module.exports = app

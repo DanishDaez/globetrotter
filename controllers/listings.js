@@ -1,12 +1,15 @@
 const Listing = require("../models/listing")
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
-const mapToken = process.env.MAP_TOKEN
-const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+const demoListings = require("../init/demo-listings")
+const ExpressError = require("../utils/ExpressError")
 
 module.exports.index = async (req, res) => {
-    const allListings = await Listing.find({});
-    const categories = Listing.schema.path('category').enumValues;
-    res.render("listings/index.ejs", { allListings, categories });
+    const demoMode = req.app.locals.demoMode
+    const allListings = demoMode ? demoListings : await Listing.find({});
+    const categories = demoMode
+        ? [...new Set(demoListings.map(listing => listing.category))]
+        : Listing.schema.path('category').enumValues;
+    res.render("listings/index.ejs", { page: "explore", allListings, categories });
 }
 
  module.exports.renderNewForm = (req, res)=>{
@@ -15,16 +18,21 @@ module.exports.index = async (req, res) => {
 
 module.exports.showListing = async (req, res)=>{
     let {id} = req.params;
-    const listing = await Listing.findById(id).populate({path: "reviews", populate:{path: "author"}}).populate("owner")
+    const demoMode = req.app.locals.demoMode
+    const listing = demoMode
+        ? demoListings.find(stay => stay._id === id)
+        : await Listing.findById(id).populate({path: "reviews", populate:{path: "author"}}).populate("owner")
     if(!listing){
+       if (demoMode) throw new ExpressError(404, "The listing does not exist.")
        req.flash("error", "The listing does not exist.")
-       res.redirect("/listings")
+       return res.redirect("/listings")
     }
     res.render("listings/show.ejs",{listing})
 }
 
 module.exports.createListing = async (req, res, next) => {
     try {
+        const geocodingClient = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
         let response = await geocodingClient.forwardGeocode({
             query: req.body.listing.location,
             limit: 1

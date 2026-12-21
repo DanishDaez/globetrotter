@@ -1,0 +1,25 @@
+<aside class="col-12 col-lg-4 mb-4" aria-labelledby="booking-title">
+    <div class="border rounded-4 p-4 shadow-sm">
+        <h2 id="booking-title" class="h5">Demo booking</h2>
+        <p class="small text-body-secondary" id="booking-description">
+            Try a sample reservation. Your dates are used to show an estimate only.
+        </p>
+        <form id="booking-preview" data-nightly-price="<%= price %>" aria-describedby="booking-description">
+            <div class="row g-2 mb-3">
+                <div class="col-sm-6 col-lg-12 col-xxl-6">
+                    <label class="form-label" for="booking-check-in">Check-in</label>
+                    <input class="form-control" type="date" id="booking-check-in" required>
+                </div>
+                <div class="col-sm-6 col-lg-12 col-xxl-6">
+                    <label class="form-label" for="booking-check-out">Check-out</label>
+                    <input class="form-control" type="date" id="booking-check-out" required>
+                </div>
+            </div>
+            <label class="form-label" for="booking-guests">Guests</label>
+            <input class="form-control mb-3" type="number" id="booking-guests" value="2" min="1" max="8" required>
+            <button class="btn btn-dark w-100" type="submit" disabled>Preview booking</button>
+            <p class="mb-0 mt-3" role="status" id="booking-result"></p>
+        </form>
+    </div>
+</aside>
+<script src="/js/booking-preview.js" defer></script>
