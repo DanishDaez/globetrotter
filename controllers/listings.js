@@ -9,7 +9,7 @@ module.exports.index = async (req, res) => {
     const categories = demoMode
         ? [...new Set(demoListings.map(listing => listing.category))]
         : Listing.schema.path('category').enumValues;
-    res.render("listings/index.ejs", { allListings, categories });
+    res.render("listings/index.ejs", { page: "explore", allListings, categories });
 }
 
  module.exports.renderNewForm = (req, res)=>{

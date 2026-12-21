@@ -56,6 +56,7 @@ The images are illustrative and provided under the [Pexels license](https://www.
 - [Hallstatt lakeside view](https://www.pexels.com/photo/picturesque-hallstatt-autumn-lakeside-view-29298927/)
 - [Lisbon street view](https://www.pexels.com/photo/street-view-of-lisbon-with-perspective-to-river-36583157/)
 - [Bali resort pool and villas](https://www.pexels.com/photo/aerial-view-of-bali-resort-pool-and-villas-35068661/)
+- [Manarola on the Explore page](https://www.pexels.com/photo/panorama-of-a-seaside-town-with-colorful-houses-on-hills-manarola-italy-18075448/)
 
 ## REST API and validation
 
