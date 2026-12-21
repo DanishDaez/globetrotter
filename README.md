@@ -15,6 +15,7 @@ Globetrotter is a full-stack web application inspired by Airbnb, allowing users 
 - Server-side rendering with EJS templating
 - RESTful API architecture
 - MongoDB database integration with Mongoose ODM
+- Demo stays with stock photos and a booking preview for dates, guest count and estimated cost
 
 ## Future features 
 
@@ -35,10 +36,26 @@ Globetrotter is a full-stack web application inspired by Airbnb, allowing users 
 
 ## Setup and Installation
 
-1. Clone the repository with Git and use Node.js 20.11.1, the version declared in `package.json`.
+1. Clone the repository with Git and use Node.js 24.
 2. Install the locked dependencies with `npm ci`.
 3. Create a local `.env` file with `ATLASDB_URL`, `SECRET`, `MAP_TOKEN`, `CLOUD_NAME`, `CLOUD_API_KEY`, and `CLOUD_API_SECRET`.
-4. Run the application with `node app.js`.
+4. Run `npm start` and open http://localhost:8080.
+
+For a demo with sample stays, set `DEMO_MODE=true` in `.env` and run `npm start`. The demo works without service credentials. Booking previews show estimates only.
+
+## Deploy to Vercel
+
+1. Import [DanishDaez/globetrotter](https://github.com/DanishDaez/globetrotter) in [Vercel](https://vercel.com/new). Use the repository root and the Express preset.
+2. For a demo deployment, add `DEMO_MODE=true` in **Environment Variables**. For the full app, leave demo mode off and add the six environment variables from local setup. Use a MongoDB instance reachable from Vercel.
+3. Deploy and open the deployment URL. The home route redirects to the listings page.
+
+## Demo photo credits
+
+The images are illustrative and provided under the [Pexels license](https://www.pexels.com/license/).
+
+- [Hallstatt lakeside view](https://www.pexels.com/photo/picturesque-hallstatt-autumn-lakeside-view-29298927/)
+- [Lisbon street view](https://www.pexels.com/photo/street-view-of-lisbon-with-perspective-to-river-36583157/)
+- [Bali resort pool and villas](https://www.pexels.com/photo/aerial-view-of-bali-resort-pool-and-villas-35068661/)
 
 ## REST API and validation
 

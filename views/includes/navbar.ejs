@@ -31,7 +31,8 @@
       <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
         <div class="navbar-nav">
           <a class="nav-link" href="/listings">Explore</a>
-        </div>          
+        </div>
+        <% if (!demoMode) { %>
           <div class="navbar-nav ms-auto">
             <form class="d-flex">
               <input class="form-control me-2 search-inp" type="search" placeholder="Search destinations">
@@ -40,7 +41,7 @@
           </div>        
 
         <div class="navbar-nav ms-auto">
-          <a class="nav-link" href="/listings/new">Airbnb you home</a>
+          <a class="nav-link" href="/listings/new">List your home</a>
 
           <%if(!currUser){%>
           <a class="nav-link" href="/signup"><b>Sign Up</b></a>
@@ -50,6 +51,7 @@
           <a class="nav-link" href="/logout"><b>Log out</b></a>
           <%}%>
         </div>
+        <% } %>
       </div>
     </div>
   </nav>

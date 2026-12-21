@@ -1,21 +1,20 @@
 <% layout("/layouts/boilerplate") %>
-    <script>
-        const mapToken = "<%=process.env.MAP_TOKEN%>";
-        const listing = <%-JSON.stringify(listing)%>;
-    </script>
     <div class="row mt-3">
-        <div class="col-8 offset-2">
-            <h3>
+        <div class="col-12">
+            <h1 class="h3">
                 <%= listing.title %>
-            </h3>
+            </h1>
         </div>
 
-        <div class="card col-7 offset-2 show-card listing-card">
-            <img src="<%= listing.image.url%>" class="card-img-top show-img" alt="listing-image">
+        <div class="card col-12 col-lg-8 show-card listing-card">
+            <img src="<%= listing.image.url%>" class="card-img-top show-img" alt="<%= listing.image.alt || listing.title %>">
             <div class="card-body">
+                    <% if (listing.owner) { %>
                     <p class="card-text">
                         <i>Owned by <b><%=listing.owner.username%></b></i>
-                    </p><%= listing.description %></p>
+                    </p>
+                    <% } %>
+                    <p class="card-text"><%= listing.description %></p>
                     <p class="card-text">&#8377; <%= listing.price ? listing.price.toLocaleString("en-IN") : "Price not available" %>
                         </p>
                         <p class="card-text"><%= listing.location %></p>
@@ -23,7 +22,11 @@
             </div>
         </div>
 
-        <%if(currUser && currUser._id.equals(listing.owner._id)){%> 
+        <% if (Number.isFinite(listing.price) && listing.price >= 0) { %>
+            <%- include("../includes/booking-preview", { price: listing.price }) %>
+        <% } %>
+
+        <% if (currUser && listing.owner && currUser._id.equals(listing.owner._id)) { %>
             <div class="btns">
                 <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-2 edit-btn mb-3">Edit</a>
     
@@ -32,6 +35,7 @@
                 </form>
             </div>
             <%}%>
+        <% if (!demoMode) { %>
         <div class="col-8 offset-3 mb-3">
             <%if(currUser){%>
                 <hr>
@@ -93,10 +97,14 @@
             <%}%>
           
         </div>
+        <% } %>
+        <% if (!demoMode && process.env.MAP_TOKEN && listing.geometry?.coordinates?.length === 2) { %>
         <div class="col-6 offset-3 mb-3">
             <h3>Where you'll be</h3>
-            <div id="map"></div>
+            <div id="map" data-token="<%= process.env.MAP_TOKEN %>"
+                data-coordinates="<%= JSON.stringify(listing.geometry.coordinates) %>"></div>
         </div>
+        <script src="/js/map.js" defer></script>
+        <% } %>
         
     </div>
-    <script src="/js/map.js"></script>

@@ -32,7 +32,15 @@
         margin-left: 1.1rem;
       }
     </style>
+    <% if (demoMode) { %>
+      <h1 class="h2 mt-4">Explore sample stays</h1>
+      <p class="text-body-secondary mb-0">Choose a stay to try a demo booking.</p>
+    <% } %>
     <div id="filters">
+      <div class="filter" data-category="All">
+        <div><i class="fa-solid fa-compass"></i></div>
+        <p>All stays</p>
+      </div>
       <% categories.forEach(category => { %>
         <div class="filter" data-category="<%= category %>">
           <div><i class="fa-solid fa-<%= getIconForCategory(category) %>"></i></div>
@@ -51,7 +59,7 @@
       <% for(let listing of allListings){ %>
         <div class="card col listing-card" data-category="<%= listing.category %>">
           <a href="/listings/<%= listing._id%>" class="listing-link">
-            <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem">
+            <img src="<%= listing.image.url %>" class="card-img-top" alt="<%= listing.image.alt || '' %>" style="height: 20rem">
             <div class="card-img-overlay"></div>
             <div class="card-body my-3">
               <p class="card-text">
